@@ -1,0 +1,45 @@
+.add-to-cart {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: #2E7D32;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.3s ease;
+}
+.add-to-cart:hover {
+  background: #1b5e20;
+}
+/* Add to Cart Popup */
+.cart-popup {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: #fff;
+  border-left: 6px solid #4CAF50;
+  border-radius: 12px;
+  padding: 14px 20px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+  display: none;
+  align-items: center;
+  gap: 12px;
+  animation: slideIn 0.4s ease forwards;
+  z-index: 2000;
+}
+
+.cart-popup .popup-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cart-popup span {
+  font-size: 22px;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(100%); }
+  to   { opacity: 1; transform: translateX(0); }
+}

@@ -1,0 +1,77 @@
+/* Toast container */
+#toast-container {
+  position: fixed;
+  top: 25px;
+  right: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  z-index: 2000;
+}
+
+/* Toast base */
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 280px;
+  max-width: 360px;
+  padding: 15px 18px;
+  border-radius: 14px;
+  color: #fff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(30px) scale(0.95);
+  animation: toastIn 0.6s ease-out forwards, toastOut 0.6s ease-in 5s forwards;
+}
+
+/* Icon */
+.toast i {
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+/* Animations */
+@keyframes toastIn {
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes toastOut {
+  to { opacity: 0; transform: translateY(30px) scale(0.95); }
+}
+
+/* Progress bar */
+.toast::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 100%;
+  animation: shrink 5s linear forwards;
+  border-radius: 0 0 14px 14px;
+  opacity: 0.85;
+}
+@keyframes shrink {
+  to { width: 0; }
+}
+
+/* Energetic Eco Variants */
+.toast.success { background: linear-gradient(135deg, #00C853, #64DD17); }   /* bright eco green */
+.toast.success::after { background: #B9F6CA; }
+
+.toast.error { background: linear-gradient(135deg, #D50000, #FF1744); }     /* vivid red */
+.toast.error::after { background: #FF8A80; }
+
+.toast.warning { background: linear-gradient(135deg, #8D6E63, #FFAB40); }   /* earthy + sunny orange */
+.toast.warning::after { background: #FFE0B2; }
+
+.toast.info { background: linear-gradient(135deg, #00BFA5, #1DE9B6); }      /* electric teal/mint */
+.toast.info::after { background: #A7FFEB; }
+
+.toast.eco { background: linear-gradient(135deg, #1B5E20, #76FF03); }       /* deep forest → neon lime */
+.toast.eco::after { background: #CCFF90; }

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>EcoMarket — Cart Loader (Demo)</title>
+<style>
+  :root{
+    --bg1:#0B6623; /* deep green */
+    --bg2:#66BB6A; /* bright mint */
+    --glass: rgba(255,255,255,0.06);
+    --accent:#FFC107;
+    --white: #ffffff;
+    --duration: 3800ms; /* total preloader timeline (tweakable) */
+  }
+  html,body{height:100%;margin:0;font-family:Inter, "Poppins", system-ui, -apple-system, "Segoe UI", Roboto; -webkit-font-smoothing:antialiased;}
+  /* Preloader overlay */
+  #preloader {
+    position:fixed;inset:0;
+    background: linear-gradient(135deg,var(--bg1), var(--bg2));
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    z-index:99999;
+    transition:opacity .6s ease, visibility .6s ease;
+    color:var(--white);
+    overflow:hidden;
+  }
+  #preloader.hidden { opacity:0; visibility:hidden; pointer-events:none; }
+
+  /* Center stage */
+  .stage {
+    width:420px; max-width:92vw;
+    display:flex;flex-direction:column;align-items:center;gap:18px;
+    padding:22px;border-radius:16px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+    box-shadow: 0 18px 50px rgba(0,0,0,0.35);
+    backdrop-filter: blur(6px);
+    border:1px solid rgba(255,255,255,0.06);
+  }
+
+  /* Big cart */
+  .cart {
+    position:relative;
+    width:220px;height:140px;
+    display:flex;align-items:flex-end;justify-content:center;
+    transform-origin:center;
+  }
+
+  /* basket card */
+  .basket {
+    width:160px;height:96px;border-radius:12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    border:1px solid rgba(255,255,255,0.12);
+    box-shadow: inset 0 -8px 18px rgba(0,0,0,0.18);
+    display:flex;align-items:center;justify-content:center;position:relative;
+    overflow:visible;
+  }
+
+  /* handle */
+  .handle {
+    position:absolute;left:26px;top:-18px;
+    width:120px;height:22px;border-radius:100px;
+    background:linear-gradient(90deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+    transform: rotate(-12deg);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  }
+
+  /* wheels */
+  .wheel {
+    position:absolute;bottom:-18px;width:30px;height:30px;border-radius:50%;
+    background:linear-gradient(180deg,#222,#111); box-shadow: inset 0 -6px 10px rgba(255,255,255,0.04);
+  }
+  .wheel.left{ left:34px; }
+  .wheel.right{ right:34px; }
+  .wheel .rim{ width:12px;height:12px;border-radius:50%;background:linear-gradient(180deg,#444,#222); margin:auto; margin-top:8px; }
+
+  /* wheel spin helper (paused by default) */
+  .spin { animation: spinWheels 900ms linear; animation-play-state:paused; }
+  .spin.runnow { animation-play-state:running; }
+  @keyframes spinWheels { to{ transform: rotate(360deg);} }
+
+  /* badge counter */
+  .badge {
+    position:absolute; top:-10px; right:-12px;
+    min-width:36px;height:36px;border-radius:20px;
+    background: linear-gradient(90deg, #00C853, #64DD17);
+    display:flex;align-items:center;justify-content:center;
+    color:#002b00;font-weight:700; font-size:14px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.25);
+    transform:scale(.8);
+  }
+
+  /* product item style (spawned) */
+  .fly-item {
+    position:fixed; width:38px;height:30px;border-radius:6px;
+    background:linear-gradient(180deg,#fff,#f0f0f0);
+    border:1px solid rgba(0,0,0,0.06);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.18);
+    display:flex;align-items:center;justify-content:center;
+    color: #235124; font-weight:700; font-size:12px;
+    will-change: transform, opacity;
+    z-index:120000;
+  }
+
+  /* item small eco sticker */
+  .item-sticker { width:10px;height:10px;border-radius:2px;background:linear-gradient(90deg,#66BB6A,#2E7D32);position:absolute; top:4px; right:4px; box-shadow:0 3px 8px rgba(46,125,50,0.35); }
+
+  /* confetti / leaf burst */
+  .burst { position:absolute; pointer-events:none; z-index:120010; width:6px;height:6px;border-radius:2px;background:#fff; opacity:0.95; will-change: transform, opacity; }
+
+  /* label text */
+  .label {
+    color:var(--white); font-weight:600; font-size:18px; opacity:.95;
+    text-align:center;
+  }
+  .label.sub { font-size:13px; opacity:.85; margin-top:-4px; font-weight:500; }
+
+  /* final subtle pop/out */
+  .preloader-fade { transition: opacity .6s ease, transform .6s ease; opacity:0; transform:scale(.98); }
+
+  /* small helper for accessibility */
+  .sr-only { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
+</style>
+</head>
+<body>
+
+<!-- Preloader -->
+<div id="preloader" role="status" aria-live="polite">
+  <div class="stage" aria-hidden="false">
+    <div class="cart" id="cart">
+      <div class="handle" aria-hidden="true"></div>
+
+      <div class="basket" id="basket">
+        <!-- optional inner visuals -->
+        <svg width="72" height="48" viewBox="0 0 72 48" fill="none" aria-hidden="true">
+          <rect x="4" y="8" width="64" height="30" rx="8" fill="rgba(255,255,255,0.06)"/>
+          <path d="M12 22h48" stroke="rgba(255,255,255,0.12)" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="wheel left" id="wheelL"><div class="rim"></div></div>
+      <div class="wheel right" id="wheelR"><div class="rim"></div></div>
+
+      <div class="badge" id="cartBadge">0</div>
+    </div>
+
+    <div class="label">Preparing your EcoMarket cart…</div>
+    <div class="label sub">Loading products, prices & eco-impact</div>
+  </div>
+</div>
+
+<!-- Demo page content (hidden while preloader visible) -->
+<main id="app" aria-hidden="true" style="opacity:0; pointer-events:none;">
+  <div style="height:100vh;display:flex;align-items:center;justify-content:center">
+    <div style="text-align:center;">
+      <h1 style="color:#1B5E20">EcoMarket — Demo Content</h1>
+      <p style="color:#295a2f">This is your app's main UI. The preloader disappears automatically.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+/* Cart-centered product-fly loader
+   - Spawns items from sides/top and animates them into cart center
+   - Increments badge and makes cart bump/wheels spin
+   - Creates small burst (particles)
+   - Hides preloader after timeline (root variable --duration)
+*/
+
+(function(){
+  const preloader = document.getElementById('preloader');
+  const cart = document.getElementById('cart');
+  const badge = document.getElementById('cartBadge');
+  const wheelL = document.getElementById('wheelL');
+  const wheelR = document.getElementById('wheelR');
+  const app = document.getElementById('app');
+
+  let added = 0;
+  const maxItems = 4;          // number of flying items to animate
+  const spawnInterval = 420;   // ms between spawns
+  const itemFlyDuration = 900; // ms for each item's flight
+  const totalDuration = 3800;  // ms before hiding preloader (keeps in sync with CSS var)
+
+  // helper: random integer
+  const rand = (min,max) => Math.floor(Math.random()*(max-min+1))+min;
+
+  function startSequence(){
+    // show wheels animation when items move
+    let spawnCount = 0;
+    const spawnTimer = setInterval(()=>{
+      spawnItem();
+      spawnCount++;
+      if(spawnCount >= maxItems){
+        clearInterval(spawnTimer);
+      }
+    }, spawnInterval);
+
+    // Ensure final effects and hide after totalDuration
+    setTimeout(()=> {
+      // final celebration
+      burstParticles(18);
+      cartBounce();
+      // then hide preloader
+      setTimeout(hidePreloader, 850);
+    }, totalDuration - 500);
+  }
+
+  function spawnItem(){
+    // create item element at random edge position
+    const item = document.createElement('div');
+    item.className = 'fly-item';
+    item.innerHTML = '<span style="font-size:12px;">BOX</span><div class="item-sticker"></div>';
+
+    // pick start corner: left, right, top
+    const side = ['left','right','top'][rand(0,2)];
+    const margin = 60;
+    let startX, startY;
+    if(side === 'left'){
+      startX = -80;
+      startY = rand(window.innerHeight*0.2, window.innerHeight*0.8);
+    } else if(side === 'right'){
+      startX = window.innerWidth + 40;
+      startY = rand(window.innerHeight*0.2, window.innerHeight*0.8);
+    } else {
+      startX = rand(window.innerWidth*0.15, window.innerWidth*0.85);
+      startY = -80;
+    }
+    item.style.left = startX + 'px';
+    item.style.top  = startY + 'px';
+    document.body.appendChild(item);
+
+    // compute target (cart basket center)
+    const basketRect = document.getElementById('basket').getBoundingClientRect();
+    const cartCenterX = basketRect.left + basketRect.width/2;
+    const cartCenterY = basketRect.top + basketRect.height/2;
+
+    // compute dx/dy from current (no transform) to center
+    // Note: element.animate works relative, so we'll animate transform translate to (dx,dy)
+    const itemRect = item.getBoundingClientRect();
+    const itemCenterX = itemRect.left + itemRect.width/2;
+    const itemCenterY = itemRect.top + itemRect.height/2;
+    const dx = cartCenterX - itemCenterX;
+    const dy = cartCenterY - itemCenterY;
+
+    // start wheels spinning
+    startWheels();
+
+    // animate via WAAPI for smoothness
+    const flight = item.animate([
+      { transform: 'translate(0px, 0px) rotate(0deg) scale(1)', opacity:1 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${rand(200,720)}deg) scale(.42)`, opacity: .98}
+    ], {
+      duration: itemFlyDuration + rand(-120,120),
+      easing: 'cubic-bezier(.2,.9,.3,1)',
+      fill: 'forwards'
+    });
+
+    flight.onfinish = () => {
+      // small delay then remove item and increment badge
+      setTimeout(()=>{
+        // burst tiny leaf(s)
+        miniBurst(cartCenterX, cartCenterY);
+        item.remove();
+        added++;
+        updateBadge();
+
+        // minor cart bounce
+        cartBounce();
+      }, 80);
+    };
+  }
+
+  function updateBadge(){
+    badge.textContent = String(added);
+    // quick pop
+    badge.animate([
+      { transform:'scale(.9)', boxShadow:'0 6px 18px rgba(0,0,0,0.25)' },
+      { transform:'scale(1.15)' },
+      { transform:'scale(1)' }
+    ], { duration: 360, easing:'cubic-bezier(.2, .9, .3, 1)' });
+  }
+
+  function cartBounce(){
+    cart.animate([
+      { transform: 'translateY(0) scale(1)' },
+      { transform: 'translateY(-6px) scale(1.02)' },
+      { transform: 'translateY(0) scale(1)' }
+    ], { duration: 420, easing: 'cubic-bezier(.2,.9,.3,1)' });
+  }
+
+  function startWheels(){
+    // add spin class briefly
+    [wheelL, wheelR].forEach(w=>{
+      w.classList.add('spin','runnow');
+      // stop after a bit
+      setTimeout(()=> w.classList.remove('runnow'), 1200);
+    });
+  }
+
+  // little confetti/leaf burst around basket
+  function miniBurst(cx, cy){
+    const count = 6;
+    for(let i=0;i<count;i++){
+      const b = document.createElement('div');
+      b.className = 'burst';
+      b.style.background = (i%2===0)?'#A5D6A7':'#C8E6C9';
+      document.body.appendChild(b);
+      // position at cart center
+      b.style.left = (cx - 4) + 'px';
+      b.style.top  = (cy - 4) + 'px';
+      const angle = (i/count)*Math.PI*2 + (Math.random()*0.5 - 0.25);
+      const dist = 48 + Math.random()*36;
+      const dx = Math.cos(angle)*dist;
+      const dy = Math.sin(angle)*dist - (10 + Math.random()*10);
+      const dur = 700 + Math.random()*220;
+      b.animate([
+        { transform: 'translate(0,0) scale(1)', opacity:1 },
+        { transform: `translate(${dx}px, ${dy}px) scale(0.6)`, opacity:0 }
+      ], { duration: dur, easing:'cubic-bezier(.2,.9,.3,1)' });
+      setTimeout(()=> b.remove(), dur+50);
+    }
+  }
+
+  // larger celebratory burst
+  function burstParticles(n=18){
+    const basketRect = document.getElementById('basket').getBoundingClientRect();
+    const cx = basketRect.left + basketRect.width/2;
+    const cy = basketRect.top + basketRect.height/2;
+    for(let i=0;i<n;i++){
+      const p = document.createElement('div');
+      p.className = 'burst';
+      p.style.background = (Math.random()>0.6)?'#fff':'#E6EE9C';
+      p.style.width = (4+Math.random()*6)+'px';
+      p.style.height = p.style.width;
+      document.body.appendChild(p);
+      p.style.left = (cx - 4) + 'px';
+      p.style.top = (cy - 4) + 'px';
+      const angle = Math.random()*Math.PI*2;
+      const dist = 80 + Math.random()*100;
+      const dx = Math.cos(angle)*dist;
+      const dy = Math.sin(angle)*dist - 20;
+      const dur = 800 + Math.random()*450;
+      p.animate([
+        { transform: 'translate(0,0) scale(1)', opacity:1 },
+        { transform: `translate(${dx}px, ${dy}px) scale(.4)`, opacity:0 }
+      ], { duration: dur, easing:'cubic-bezier(.22,1,.36,1)' });
+      setTimeout(()=> p.remove(), dur+80);
+    }
+  }
+
+  function hidePreloader(){
+    preloader.classList.add('preloader-fade');
+    preloader.style.opacity = '0';
+    preloader.style.pointerEvents = 'none';
+    setTimeout(()=> {
+      preloader.classList.add('hidden');
+      app.style.opacity = '1';
+      app.style.pointerEvents = 'auto';
+      app.removeAttribute('aria-hidden');
+    }, 600);
+  }
+
+  // start when DOM ready (simulate real loading)
+  document.addEventListener('DOMContentLoaded', ()=>{
+    // small delay to allow paint
+    setTimeout(startSequence, 240);
+    // Failsafe: hide after totalDuration + small buffer
+    const rootDur = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--duration')) || 3800;
+    setTimeout(()=> {
+      if(!preloader.classList.contains('hidden')) hidePreloader();
+    }, rootDur + 420);
+  });
+
+})();
+</script>
+</body>
+</html>

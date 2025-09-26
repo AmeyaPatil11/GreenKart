@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GreenKart - Home & Kitchen</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style2.css">
+  <link rel="stylesheet" href="style3.css">
+
+  <style>
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-top: 30px;
+    }
+    .product-card {
+      background-size: cover;
+      background-position: center;
+      min-height: 250px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 15px;
+      color: #fff;
+    }
+    .product-card h3, 
+    .product-card .price {
+      background: rgba(0,0,0,0.6);
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin: 5px 0;
+    }
+    .add-to-cart {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #2E7D32;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.3s ease;
+    }
+    .add-to-cart:hover {
+      background: #1b5e20;
+    }
+    .overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.5);
+  display: none;
+  z-index: 999;
+}
+
+.cart-modal {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  width: 400px;
+  max-height: 80vh;
+  overflow-y: auto;
+  border-radius: 12px;
+  padding: 20px;
+  z-index: 1000;
+  display: none;
+}
+
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <a href="main.html" class="logo"><i class="fas fa-leaf"></i> GreenKart</a>
+        <div class="search-bar">
+          <input type="text" placeholder="Search for eco-friendly products...">
+          <button><i class="fas fa-search"></i></button>
+        </div>
+        <div class="nav-icons">
+          <div class="nav-icon"><i class="fas fa-user"></i><span>Account</span></div>
+          
+          <div class="nav-icon" id="cart-icon"><i class="fas fa-shopping-cart"></i><span>Cart</span></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Category Section -->
+  <section class="container">
+    <h2 class="section-title">Fashion</h2>
+    <div class="product-grid">
+      <!-- 16 product cards (background images applied like before) -->
+      <div class="product-card" style="background-image:url('Fashion/WhatsApp Image 2025-09-26 at 4.16.43 AM.jpeg');">
+        <h3>Eco-red cloth</h3><p class="price">₹254.00</p><button class="add-to-cart">Add to Cart</button>
+      </div>
+      <div class="product-card" style="background-image:url('Fashion/WhatsApp Image 2025-09-26 at 4.16.44 AM.jpeg');">
+        <h3>Eco comfy cloth</h3><p class="price">₹154.00</p><button class="add-to-cart">Add to Cart</button>
+      </div>
+      <div class="product-card" style="background-image:url('Fashion/WhatsApp Image 2025-09-26 at 4.16.44 AM (1).jpeg');">
+        <h3>Organic Cotton suits</h3><p class="price">₹530.00</p><button class="add-to-cart">Add to Cart</button>
+      </div>
+      <div class="product-card" style="background-image:url('Fashion/WhatsApp Image 2025-09-26 at 4.16.44 AM (2).jpeg');">
+        <h3>comfy jacket</h3><p class="price">₹518.00</p><button class="add-to-cart">Add to Cart</button>
+      </div>
+
+      <div class="product-card" style="background-image:url('Fashion/WhatsApp Image 2025-09-26 at 4.16.45 AM.jpeg');">
+        <h3>Eco hot red bag</h3><p class="price">₹420.00</p><button class="add-to-cart">Add to Cart</button>
+      </div>
+      <div class="product-card" style="background-image:url('Fashion/WhatsApp Image 2025-09-26 at 4.16.45 AM (1).jpeg');">
+        <h3>Leather jacket</h3><p class="price">₹412.00</p><button class="add-to-cart">Add to Cart</button>
+      </div>
+      <div class="product-card" style="background-image:url('Fashion/WhatsApp Image 2025-09-26 at 4.16.45 AM (2).jpeg');">
+        <h3>suits</h3><p class="price">₹522.00</p><button class="add-to-cart">Add to Cart</button>
+      </div>
+      <div class="product-card" style="background-image:url('Fashion/WhatsApp Image 2025-09-26 at 4.16.46 AM.jpeg');">
+        <h3>stylish back print</h3><p class="price">₹528.00</p><button class="add-to-cart">Add to Cart</button>
+      </div>
+
+      <div class="product-card" style="background-image:url('Fashion/WhatsApp Image 2025-09-26 at 4.16.46 AM (1).jpeg');">
+        <h3>leather coated</h3><p class="price">₹516.00</p><button class="add-to-cart">Add to Cart</button>
+      </div>
+      <div class="product-card" style="background-image:url('Fashion/WhatsApp Image 2025-09-26 at 4.16.46 AM (2).jpeg');">
+        <h3>comfy shirts</h3><p class="price">₹414.00</p><button class="add-to-cart">Add to Cart</button>
+      </div>
+      <div class="product-card" style="background-image:url('Fashion/WhatsApp Image 2025-09-26 at 4.16.47 AM.jpeg');">
+        <h3>eco mans sandal</h3><p class="price">₹432.00</p><button class="add-to-cart">Add to Cart</button>
+      </div>
+      <div class="product-card" style="background-image:url('Fashion/WhatsApp Image 2025-09-26 at 4.16.48 AM.jpeg');">
+        <h3>Leather bag Eco</h3><p class="price">₹558.00</p><button class="add-to-cart">Add to Cart</button>
+      </div>
+
+      <div class="product-card" style="background-image:url('Fashion/WhatsApp Image 2025-09-26 at 4.16.48 AM (1).jpeg');">
+        <h3>Paper bag</h3><p class="price">₹518.00</p><button class="add-to-cart">Add to Cart</button>
+      </div>
+      <div class="product-card" style="background-image:url('Fashion/WhatsApp Image 2025-09-26 at 4.16.48 AM (2).jpeg');">
+        <h3>light pants</h3><p class="price">₹327.00</p><button class="add-to-cart">Add to Cart</button>
+      </div>
+      <div class="product-card" style="background-image:url('Fashion/WhatsApp Image 2025-09-26 at 4.16.49 AM.jpeg');">
+        <h3>Eco suits</h3><p class="price">₹419.00</p><button class="add-to-cart">Add to Cart</button>
+      </div>
+      <!-- <div class="product-card" style="background-image:url('Fashion/WhatsApp Image 2025-09-26 at 4.16.49 AM (1).jpeg');">
+        <h3>Eco Kettle</h3><p class="price">$26.00</p><button class="add-to-cart">Add to Cart</button>
+      </div> -->
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-column brand-col">
+          <h3><i class="fas fa-leaf"></i> GreenKart</h3>
+          <p>Sustainable shopping for a greener tomorrow 🌍</p>
+        </div>
+        <div class="footer-column">
+          <h3>Shop</h3>
+          <ul>
+            <li><a href="main.html">All Products</a></li>
+            <li><a href="#">Best Sellers</a></li>
+            <li><a href="#">New Arrivals</a></li>
+            <li><a href="#">Eco Deals</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>About Us</h3>
+          <ul>
+            <li><a href="#">Our Story</a></li>
+            <li><a href="#">Sustainability</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Careers</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Support</h3>
+          <ul>
+            <li><a href="#">Contact Us</a></li>
+            <li><a href="#">FAQs</a></li>
+            <li><a href="#">Shipping & Returns</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+          </ul>
+        </div>
+        <div class="footer-column">
+          <h3>Follow Us</h3>
+          <div class="social-icons">
+            <a href="#"><i class="fas fa-globe"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+      </div>
+      <div class="copyright">
+        <p>&copy; 2025 GreenKart. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+  <script src="script.js"></script>
+<!-- Cart Modal -->
+<div class="overlay" id="overlay" style="display:none;"></div>
+<div class="cart-modal" id="cart-modal" style="display:none;">
+  <div class="cart-header">
+    <h3>Your Cart (<span id="cart-count-text">0</span>)</h3>
+    <button class="close-cart" id="close-cart"><i class="fas fa-times"></i></button>
+  </div>
+
+  <div class="cart-items"></div>
+
+  <div class="cart-total">Total: ₹<span id="cart-total">0.00</span></div>
+  <button class="checkout-btn">Proceed to Checkout</button>
+</div>
+
+
+</body>
+</html>

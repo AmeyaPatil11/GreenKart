@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eco Styled Toasts</title>
+  <link rel="stylesheet" href="sample.css">
+  <script src="https://kit.fontawesome.com/6c4b4a3c46.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <h1>Eco Toast Notifications 🌱</h1>
+
+  <button onclick="showToast('Login Successful! Welcome back 🌍', 'success')">Success Login</button>
+  <button onclick="showToast('Login Failed ❌ Try again', 'error')">Failed Login</button>
+  <button onclick="showToast('Order Not Found ⚠️', 'warning')">Order Not Found</button>
+  <button onclick="showToast('Item added to cart 🛒', 'info')">Cart Added</button>
+  <button onclick="showToast('Subscribed to Newsletter 🌱', 'eco')">Newsletter</button>
+
+  <div id="toast-container"></div>
+  
+  <script src="sample.js"></script>
+</body>
+</html>
